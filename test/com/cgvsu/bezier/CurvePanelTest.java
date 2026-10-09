@@ -3,12 +3,11 @@ package com.cgvsu.bezier;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.Graphics2D;
-import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 
-/** Проверка событий мыши и клавиатуры; работает без графического экрана. */
+/** Проверка взаимодействий с холстом; работает без графического экрана. */
 public final class CurvePanelTest {
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
@@ -24,19 +23,19 @@ public final class CurvePanelTest {
             event(panel, MouseEvent.MOUSE_PRESSED, 250, 100, MouseEvent.BUTTON1);
             event(panel, MouseEvent.MOUSE_DRAGGED, 300, 50, MouseEvent.NOBUTTON);
             event(panel, MouseEvent.MOUSE_RELEASED, 300, 50, MouseEvent.BUTTON1);
+            click(panel, 300, 50, MouseEvent.BUTTON1);
+            check(status[0].equals("Точек: 3"), "Точка переместилась: повторный клик не добавляет новую");
             click(panel, 300, 50, MouseEvent.BUTTON3);
-            check(status[0].contains("Точек: 2"), "Перетаскивание и удаление ПКМ");
-            click(panel, 600, 400, MouseEvent.BUTTON1);
-            panel.getActionMap().get("delete").actionPerformed(new ActionEvent(panel, 0, "delete"));
-            check(status[0].contains("Точек: 1"), "Delete");
-            panel.removeLast();
-            panel.removeLast();
-            check(status[0].contains("Точек: 0"), "Удаление последней на пустом холсте");
+            click(panel, 800, 500, MouseEvent.BUTTON3);
+            check(status[0].equals("Точек: 3"), "ПКМ не меняет точки");
+            for (String key : new String[]{"DELETE", "BACK_SPACE", "ESCAPE"}) {
+                check(panel.getInputMap(JComponent.WHEN_FOCUSED).get(KeyStroke.getKeyStroke(key)) == null,
+                        "Не должно быть действия для " + key);
+            }
+            for (int i = 0; i < 4; i++) panel.removeLast();
+            check(status[0].equals("Точек: 0"), "Удаление последней на пустом холсте");
             panel.loadExample();
-            check(status[0].contains("Степень: 3"), "Кубический пример");
-            panel.setShowPolygon(false);
-            paint(panel);
-            panel.setShowPolygon(true);
+            check(status[0].equals("Точек: 4"), "Пример и простой счётчик");
             if (args.length > 0) {
                 try { ImageIO.write(paint(panel), "png", new File(args[0])); }
                 catch (Exception ex) { throw new RuntimeException(ex); }
@@ -44,7 +43,7 @@ public final class CurvePanelTest {
             panel.clear();
             check(status[0].contains("Точек: 0"), "Очистка");
             paint(panel);
-            System.out.println("CurvePanelTest: OK (mouse, drag, delete, clear, example, rendering)");
+            System.out.println("CurvePanelTest: OK (mouse, drag, ignored shortcuts, remove last, clear, example, rendering)");
         });
     }
 

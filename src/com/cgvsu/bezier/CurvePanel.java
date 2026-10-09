@@ -18,7 +18,6 @@ public final class CurvePanel extends JPanel {
     private List<Point2D.Double> curve = new ArrayList<>();
     private int selected = -1;
     private boolean dragging;
-    private boolean showPolygon = true;
     private Consumer<String> statusListener = text -> { };
 
     public CurvePanel() {
@@ -28,10 +27,7 @@ public final class CurvePanel extends JPanel {
         MouseAdapter mouse = new MouseAdapter() {
             @Override public void mousePressed(MouseEvent e) {
                 requestFocusInWindow();
-                if (SwingUtilities.isRightMouseButton(e)) {
-                    selected = findPoint(e.getX(), e.getY());
-                    deleteSelected();
-                } else if (SwingUtilities.isLeftMouseButton(e)) {
+                if (SwingUtilities.isLeftMouseButton(e)) {
                     selected = findPoint(e.getX(), e.getY());
                     if (selected < 0) {
                         points.add(new Point2D.Double(e.getX(), e.getY()));
@@ -53,24 +49,12 @@ public final class CurvePanel extends JPanel {
         };
         addMouseListener(mouse);
         addMouseMotionListener(mouse);
-        bind("DELETE", "delete", this::deleteSelected);
-        bind("BACK_SPACE", "backspace", this::deleteSelected);
-        bind("ESCAPE", "deselect", () -> { selected = -1; repaint(); });
-    }
-
-    private void bind(String key, String name, Runnable action) {
-        getInputMap(WHEN_FOCUSED).put(KeyStroke.getKeyStroke(key), name);
-        getActionMap().put(name, new AbstractAction() {
-            @Override public void actionPerformed(ActionEvent e) { action.run(); }
-        });
     }
 
     public void setStatusListener(Consumer<String> listener) {
         statusListener = listener;
         updateCurve();
     }
-
-    public void setShowPolygon(boolean show) { showPolygon = show; repaint(); }
 
     public void clear() {
         points.clear();
@@ -82,15 +66,6 @@ public final class CurvePanel extends JPanel {
     public void removeLast() {
         if (!points.isEmpty()) {
             points.remove(points.size() - 1);
-            selected = -1;
-            dragging = false;
-            updateCurve();
-        }
-    }
-
-    public void deleteSelected() {
-        if (selected >= 0 && selected < points.size()) {
-            points.remove(selected);
             selected = -1;
             dragging = false;
             updateCurve();
@@ -120,9 +95,7 @@ public final class CurvePanel extends JPanel {
 
     private void updateCurve() {
         curve = BezierCurve.approximate(points, TOLERANCE);
-        statusListener.accept("Точек: " + points.size() + "     Степень: "
-                + (points.isEmpty() ? "—" : points.size() - 1)
-                + "     Сегментов: " + Math.max(0, curve.size() - 1));
+        statusListener.accept("Точек: " + points.size());
         repaint();
     }
 
@@ -139,12 +112,6 @@ public final class CurvePanel extends JPanel {
                 g.setFont(getFont().deriveFont(14f));
                 g.drawString("Или нажмите «Пример», чтобы увидеть кубическую кривую Безье", 36, 88);
                 return;
-            }
-            if (showPolygon && points.size() > 1) {
-                g.setColor(new Color(172, 183, 197));
-                g.setStroke(new BasicStroke(1.2f, BasicStroke.CAP_BUTT,
-                        BasicStroke.JOIN_ROUND, 10f, new float[]{6f, 5f}, 0f));
-                g.draw(polyline(points));
             }
             if (curve.size() > 1) {
                 g.setColor(new Color(37, 99, 235));
