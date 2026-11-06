@@ -1,44 +1,16 @@
-import com.cgvsu.bezier.CurvePanel;
+import data.CurveModel;
+import logic.BezierCurve;
+import logic.CurveApproximator;
+import ui.MainWindow;
+import javax.swing.SwingUtilities;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import java.awt.*;
-
-/** Точка входа. Запустите Main.main() в IntelliJ IDEA. */
 public final class Main {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(Main::showWindow);
-    }
-
-    private static void showWindow() {
-        JFrame frame = new JFrame("Task 2 · Вариант 11 · Кривые Безье");
-        frame.setDefaultCloseOperation(WindowConstants.EXIT_ON_CLOSE);
-        CurvePanel canvas = new CurvePanel();
-
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT, 10, 8));
-        JButton example = new JButton("Пример");
-        JButton removeLast = new JButton("Убрать последнюю");
-        JButton clear = new JButton("Очистить");
-        toolbar.add(example);
-        toolbar.add(removeLast);
-        toolbar.add(clear);
-        example.addActionListener(e -> { canvas.loadExample(); canvas.requestFocusInWindow(); });
-        removeLast.addActionListener(e -> { canvas.removeLast(); canvas.requestFocusInWindow(); });
-        clear.addActionListener(e -> { canvas.clear(); canvas.requestFocusInWindow(); });
-
-        JPanel footer = new JPanel(new GridLayout(2, 1, 0, 5));
-        footer.setBorder(new EmptyBorder(8, 14, 10, 14));
-        JLabel status = new JLabel();
-        canvas.setStatusListener(status::setText);
-        footer.add(status);
-        footer.add(new JLabel("ЛКМ по холсту: добавить точку    ·    Потяните точку левой кнопкой мыши, чтобы переместить"));
-        frame.add(toolbar, BorderLayout.NORTH);
-        frame.add(canvas, BorderLayout.CENTER);
-        frame.add(footer, BorderLayout.SOUTH);
-        frame.pack();
-        frame.setMinimumSize(new Dimension(860, 500));
-        frame.setLocationRelativeTo(null);
-        frame.setVisible(true);
-        canvas.requestFocusInWindow();
+        SwingUtilities.invokeLater(() -> {
+            CurveApproximator approximator = new BezierCurve(0.35);
+            CurveModel model = new CurveModel(approximator);
+            MainWindow window = new MainWindow(model);
+            window.setVisible(true);
+        });
     }
 }
